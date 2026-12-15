@@ -72,7 +72,12 @@ input:focus{border-color:var(--gold)}
 .field.bad input[type=text],.field.bad input[type=tel]{border-color:var(--red)}
 .field.bad .opt span{border-color:#F0B9B9}
 .hide{display:none!important}
-.sch .opt span{min-height:46px;font-size:15px}
+.selwrap{position:relative}
+.selwrap::after{content:"";position:absolute;right:16px;top:50%;width:9px;height:9px;border-right:2.5px solid var(--navy);border-bottom:2.5px solid var(--navy);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+select{width:100%;-webkit-appearance:none;appearance:none;font:inherit;font-size:16px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px 40px 13px 14px;outline:none}
+select:focus{border-color:var(--gold)}
+select:invalid,select option[value=""]{color:#B5AE9C}
+.field.bad select{border-color:var(--red)}
 .etc{margin-top:10px}
 
 .agree{margin-top:22px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px}
@@ -154,8 +159,13 @@ input:focus{border-color:var(--gold)}
 
       <div class="field" data-f="school">
         <p class="lab"><span class="n">3</span>재학 중인 중학교<span class="req">*</span></p>
-        <p class="hint">목록에 없으면 <b>기타</b>를 누르고 학교 이름을 적어 주세요.</p>
-        <div class="lv sch"><label class="opt"><input type="radio" name="school" value="개원중"><span>개원중</span></label><label class="opt"><input type="radio" name="school" value="개포중"><span>개포중</span></label><label class="opt"><input type="radio" name="school" value="대왕중"><span>대왕중</span></label><label class="opt"><input type="radio" name="school" value="대청중"><span>대청중</span></label><label class="opt"><input type="radio" name="school" value="대치중"><span>대치중</span></label><label class="opt"><input type="radio" name="school" value="단대부중"><span>단대부중</span></label><label class="opt"><input type="radio" name="school" value="숙명여중"><span>숙명여중</span></label><label class="opt"><input type="radio" name="school" value="역삼중"><span>역삼중</span></label><label class="opt"><input type="radio" name="school" value="중동중"><span>중동중</span></label><label class="opt"><input type="radio" name="school" value="진선여중"><span>진선여중</span></label><label class="opt"><input type="radio" name="school" value="휘문중"><span>휘문중</span></label><label class="opt"><input type="radio" name="school" value="기타"><span>기타<small>직접 입력</small></span></label></div>
+        <p class="hint">목록에 없으면 맨 아래 <b>기타</b>를 골라 직접 적어 주세요.</p>
+        <div class="selwrap"><select name="school" id="school" required>
+          <option value="" selected disabled>학교를 선택해 주세요</option>
+          <optgroup label="강남구"><option value="개원중">개원중</option><option value="개포중">개포중</option><option value="구룡중">구룡중</option><option value="단대부중">단대부중</option><option value="대명중">대명중</option><option value="대왕중">대왕중</option><option value="대청중">대청중</option><option value="대치중">대치중</option><option value="도곡중">도곡중</option><option value="봉은중">봉은중</option><option value="세곡중">세곡중</option><option value="수서중">수서중</option><option value="숙명여중">숙명여중</option><option value="신구중">신구중</option><option value="신사중">신사중</option><option value="압구정중">압구정중</option><option value="언북중">언북중</option><option value="언주중">언주중</option><option value="역삼중">역삼중</option><option value="중동중">중동중</option><option value="진선여중">진선여중</option><option value="청담중">청담중</option><option value="휘문중">휘문중</option></optgroup>
+          <optgroup label="서초구"><option value="경원중">경원중</option><option value="내곡중">내곡중</option><option value="동덕여중">동덕여중</option><option value="반포중">반포중</option><option value="방배중">방배중</option><option value="서문여중">서문여중</option><option value="서운중">서운중</option><option value="서일중">서일중</option><option value="서초중">서초중</option><option value="세화여중">세화여중</option><option value="신동중">신동중</option><option value="신반포중">신반포중</option><option value="언남중">언남중</option><option value="영동중">영동중</option><option value="원촌중">원촌중</option><option value="이수중">이수중</option></optgroup>
+          <optgroup label="그 외"><option value="기타">기타 (직접 입력)</option></optgroup>
+        </select></div>
         <input type="text" name="schoolEtc" id="schoolEtc" class="hide etc" placeholder="학교 이름 입력 (예: 언주중)" autocomplete="off" maxlength="20">
         <p class="err">학교를 선택해 주세요. (기타는 이름까지 입력)</p>
       </div>
@@ -226,12 +236,12 @@ f.querySelectorAll('input[name=type]').forEach(r => r.addEventListener('change',
 }));
 
 // 기타 학교 직접 입력
-f.querySelectorAll('input[name=school]').forEach(r => r.addEventListener('change', () => {
+document.getElementById('school').addEventListener('change', e => {
   const etc = document.getElementById('schoolEtc');
-  const on = $('input[name=school]:checked').value === '기타';
+  const on = e.target.value === '기타';
   etc.classList.toggle('hide', !on);
   if (on) etc.focus(); else etc.value = '';
-}));
+});
 
 // 연락처 자동 하이픈
 $('input[name=phone]').addEventListener('input', e => {
@@ -248,7 +258,7 @@ function collect(){
   const data = {
     type: v('type'),
     name: $('input[name=name]').value.trim(),
-    school: v('school') === '기타' ? $('#schoolEtc').value.trim() : v('school'),
+    school: $('#school').value === '기타' ? $('#schoolEtc').value.trim() : $('#school').value,
     level: v('level'),
     phone: $('input[name=phone]').value.trim(),
     agree: $('input[name=agree]').checked ? '동의' : ''
